@@ -19,9 +19,35 @@ export type BrowserPolicyViolationRecord = {
   browsers: string[];
 };
 
+export type WebsitePolicyViolationRecord = {
+  kind: 'website-policy';
+  violationId: 'unauthorized_website_detected';
+  processName: 'Unauthorized websites detected';
+  processId: 0;
+  command: string;
+  platform: string;
+  detectedAt: string;
+  allowedUrl: string;
+  unauthorizedUrls: string[];
+};
+
+export type ExtensionPolicyViolationRecord = {
+  kind: 'extension-policy';
+  violationId: 'browser_open_without_extension_signal';
+  processName: 'Browser open without extension signal';
+  processId: 0;
+  command: string;
+  platform: string;
+  detectedAt: string;
+  message: string;
+  heartbeatTimeoutMs: number;
+};
+
 export type ViolationRecord =
   | ProcessViolationRecord
-  | BrowserPolicyViolationRecord;
+  | BrowserPolicyViolationRecord
+  | WebsitePolicyViolationRecord
+  | ExtensionPolicyViolationRecord;
 
 export type ProctoringUpdate = {
   type: 'detected' | 'cleared' | 'snapshot';

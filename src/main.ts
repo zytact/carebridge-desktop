@@ -1,6 +1,7 @@
 import { app, BrowserWindow } from 'electron';
 import path from 'node:path';
 import started from 'electron-squirrel-startup';
+import { registerExtensionBridge } from './main/ipc/extension-bridge';
 import { registerProctoringIpc } from './main/ipc/proctoring';
 import { ProcessMonitor } from './main/proctoring/process-monitor';
 
@@ -36,11 +37,13 @@ const createWindow = () => {
 
 const processMonitor = new ProcessMonitor();
 let disposeProctoringIpc: (() => void) | undefined;
+let disposeExtensionBridge: (() => void) | undefined;
 
 app.whenReady().then(() => {
   createWindow();
 
   disposeProctoringIpc = registerProctoringIpc(processMonitor);
+  disposeExtensionBridge = registerExtensionBridge(processMonitor);
   processMonitor.start();
 });
 
@@ -63,6 +66,7 @@ app.on('activate', () => {
 
 app.on('before-quit', () => {
   disposeProctoringIpc?.();
+  disposeExtensionBridge?.();
   processMonitor.stop();
 });
 

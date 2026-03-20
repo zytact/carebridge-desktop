@@ -2,8 +2,13 @@ import { EventEmitter } from 'node:events';
 import path from 'node:path';
 import psList from 'ps-list';
 import type { ViolationRecord } from '../../shared/proctoring';
-import { evaluateSingleBrowserPolicy } from './browser-policy';
+import {
+  collectActiveBrowserLabels,
+  evaluateSingleBrowserPolicy,
+} from './browser-policy';
+import { ExtensionPolicyTracker } from './extension-policy';
 import { BLACKLISTED_PROCESSES } from './blacklist';
+import { WebsitePolicyTracker } from './website-policy';
 
 const DEFAULT_POLL_INTERVAL_MS = 5000;
 
@@ -23,6 +28,8 @@ export class ProcessMonitor {
   private readonly eventEmitter = new EventEmitter();
   private readonly pollIntervalMs: number;
   private readonly activeViolations = new Map<string, ViolationRecord>();
+  private readonly extensionPolicyTracker = new ExtensionPolicyTracker();
+  private readonly websitePolicyTracker = new WebsitePolicyTracker();
   private timer: NodeJS.Timeout | undefined;
   private isTickRunning = false;
 
@@ -60,6 +67,15 @@ export class ProcessMonitor {
     return () => {
       this.eventEmitter.off(eventName, listener);
     };
+  }
+
+  public reportOpenUrls(urls: string[]): void {
+    this.extensionPolicyTracker.markSignalReceived();
+    this.websitePolicyTracker.setUrls(urls);
+
+    if (!this.isTickRunning) {
+      void this.tick();
+    }
   }
 
   private async tick(): Promise<void> {
@@ -114,11 +130,30 @@ export class ProcessMonitor {
 
     const browserPolicyViolation =
       evaluateSingleBrowserPolicy(runningProcesses);
+    const activeBrowserLabels = collectActiveBrowserLabels(runningProcesses);
+    const extensionPolicyViolation =
+      this.extensionPolicyTracker.evaluate(activeBrowserLabels);
 
     if (browserPolicyViolation) {
       violations.set(
         browserPolicyViolation.violationId,
         browserPolicyViolation,
+      );
+    }
+
+    if (extensionPolicyViolation) {
+      violations.set(
+        extensionPolicyViolation.violationId,
+        extensionPolicyViolation,
+      );
+    }
+
+    const websitePolicyViolation = this.websitePolicyTracker.evaluate();
+
+    if (websitePolicyViolation) {
+      violations.set(
+        websitePolicyViolation.violationId,
+        websitePolicyViolation,
       );
     }
 

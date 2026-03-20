@@ -2,7 +2,7 @@ import path from 'node:path';
 import type { BrowserPolicyViolationRecord } from '../../shared/proctoring';
 import { BROWSER_CATALOG } from './browser-catalog';
 
-type RunningProcess = {
+export type RunningProcess = {
   pid: number;
   name: string;
   command: string;
@@ -22,6 +22,27 @@ const ELECTRON_PROCESS_ALIASES = [
 export function evaluateSingleBrowserPolicy(
   processes: RunningProcess[],
 ): BrowserPolicyViolationRecord | undefined {
+  const activeBrowserLabels = collectActiveBrowserLabels(processes);
+
+  if (activeBrowserLabels.length <= 1) {
+    return undefined;
+  }
+
+  return {
+    kind: 'browser-policy',
+    violationId: 'multiple_browsers_detected',
+    processName: 'Multiple browsers detected',
+    processId: 0,
+    command: activeBrowserLabels.join(', '),
+    platform: globalThis.process.platform,
+    detectedAt: new Date().toISOString(),
+    browsers: activeBrowserLabels,
+  };
+}
+
+export function collectActiveBrowserLabels(
+  processes: RunningProcess[],
+): string[] {
   const browserFamilies = new Map<string, BrowserMatch>();
 
   for (const process of processes) {
@@ -40,24 +61,9 @@ export function evaluateSingleBrowserPolicy(
     }
   }
 
-  if (browserFamilies.size <= 1) {
-    return undefined;
-  }
-
-  const activeBrowserLabels = Array.from(browserFamilies.values())
+  return Array.from(browserFamilies.values())
     .map((browser) => browser.label)
     .sort();
-
-  return {
-    kind: 'browser-policy',
-    violationId: 'multiple_browsers_detected',
-    processName: 'Multiple browsers detected',
-    processId: 0,
-    command: activeBrowserLabels.join(', '),
-    platform: globalThis.process.platform,
-    detectedAt: new Date().toISOString(),
-    browsers: activeBrowserLabels,
-  };
 }
 
 function matchBrowser(process: RunningProcess): BrowserMatch | undefined {
