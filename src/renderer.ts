@@ -147,7 +147,7 @@ function renderExtensionPolicyDetails(violation: ViolationRecord): HTMLElement {
 
   const firstHint = document.createElement('li');
   firstHint.textContent =
-    'Use the interview browser with the Carebridge extension installed and enabled.';
+    'Use the interview browser with the CareBridge extension installed and enabled.';
 
   const secondHint = document.createElement('li');
   secondHint.textContent =

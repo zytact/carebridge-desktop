@@ -36,7 +36,7 @@ export class ExtensionPolicyTracker {
       platform: globalThis.process.platform,
       detectedAt: new Date().toISOString(),
       message:
-        'A supported browser is running but no extension heartbeat was received. Ensure the browser used for proctoring has the Carebridge extension installed and enabled.',
+        'A supported browser is running but no extension heartbeat was received. Ensure the browser used for proctoring has the CareBridge extension installed and enabled.',
       heartbeatTimeoutMs: EXTENSION_HEARTBEAT_TIMEOUT_MS,
     };
   }
