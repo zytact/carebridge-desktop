@@ -34,7 +34,7 @@
     "@types/electron-squirrel-startup": "^1.0.2",
     "@typescript-eslint/eslint-plugin": "^5.62.0",
     "@typescript-eslint/parser": "^5.62.0",
-    "@vitejs/plugin-react": "^6.0.1",
+    "@vitejs/plugin-react": "^4.7.0",
     "electron": "41.0.3",
     "eslint": "^8.57.1",
     "eslint-config-prettier": "^10.1.8",
@@ -48,6 +48,7 @@
   },
   "dependencies": {
     "electron-squirrel-startup": "^1.0.1",
+    "ps-list": "^9.0.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4"
   },

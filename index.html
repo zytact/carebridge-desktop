@@ -2,11 +2,29 @@
 <html>
   <head>
     <meta charset="UTF-8" />
-    <title>Hello World!</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Carebridge Proctoring Client</title>
   </head>
   <body>
-    <h1>💖 Hello World!</h1>
-    <p>Welcome to your Electron application.</p>
+    <main class="app-shell">
+      <header class="app-header">
+        <p class="badge">Interview Session Monitor</p>
+        <h1>Proctoring Engine</h1>
+        <p class="subtitle">
+          This app checks for blacklisted communication apps during the active
+          interview.
+        </p>
+      </header>
+
+      <section class="card warning-card">
+        <div class="card-header">
+          <h2>Blacklisted Processes</h2>
+          <p id="status-text">Checking system processes...</p>
+        </div>
+        <ul id="violations-list" class="violation-list"></ul>
+      </section>
+    </main>
+
     <script type="module" src="/src/renderer.ts"></script>
   </body>
 </html>

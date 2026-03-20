@@ -27,7 +27,95 @@
  */
 
 import './index.css';
+import type { ProctoringUpdate, ViolationRecord } from './shared/proctoring';
 
-console.log(
-  '👋 This message is being logged by "renderer.ts", included via Vite',
-);
+const proctoring = window.proctoring;
+
+const activeViolations = new Map<string, ViolationRecord>();
+
+function toViolationKey(violation: ViolationRecord): string {
+  return `${violation.violationId}:${violation.processId}`;
+}
+
+function render(): void {
+  const list = document.getElementById('violations-list');
+  const status = document.getElementById('status-text');
+
+  if (!list || !status) {
+    return;
+  }
+
+  list.innerHTML = '';
+
+  const violations = Array.from(activeViolations.values()).sort((a, b) => {
+    return new Date(b.detectedAt).getTime() - new Date(a.detectedAt).getTime();
+  });
+
+  if (violations.length === 0) {
+    status.textContent = 'No blacklisted processes detected';
+
+    const item = document.createElement('li');
+    item.className = 'violation-empty';
+    item.textContent =
+      'System check is active. Keep this window open during the interview.';
+    list.appendChild(item);
+    return;
+  }
+
+  status.textContent = `${violations.length} blacklisted process${violations.length > 1 ? 'es' : ''} detected`;
+
+  for (const violation of violations) {
+    const item = document.createElement('li');
+    item.className = 'violation-item';
+
+    const title = document.createElement('p');
+    title.className = 'violation-title';
+    title.textContent = `${violation.processName} (PID ${violation.processId})`;
+
+    const meta = document.createElement('p');
+    meta.className = 'violation-meta';
+    meta.textContent = `Detected at ${new Date(violation.detectedAt).toLocaleTimeString()}`;
+
+    item.appendChild(title);
+    item.appendChild(meta);
+
+    list.appendChild(item);
+  }
+}
+
+function applyUpdate(update: ProctoringUpdate): void {
+  if (update.type === 'snapshot') {
+    activeViolations.clear();
+  }
+
+  for (const violation of update.violations) {
+    const key = toViolationKey(violation);
+
+    if (update.type === 'cleared') {
+      activeViolations.delete(key);
+      continue;
+    }
+
+    activeViolations.set(key, violation);
+  }
+
+  render();
+}
+
+async function initializeProctoring(): Promise<void> {
+  if (!proctoring) {
+    return;
+  }
+
+  const initialViolations = await proctoring.getSnapshot();
+  applyUpdate({
+    type: 'snapshot',
+    violations: initialViolations,
+  });
+
+  proctoring.subscribe((update) => {
+    applyUpdate(update);
+  });
+}
+
+void initializeProctoring();
