@@ -16,11 +16,18 @@ export function registerProctoringIpc(
   };
 
   const unsubscribeDetected = processMonitor.on('detected', (violation) => {
-    console.warn('[proctoring] Blacklisted process detected', {
-      violationId: violation.violationId,
-      processName: violation.processName,
-      pid: violation.processId,
-    });
+    if (violation.kind === 'browser-policy') {
+      console.warn('[proctoring] Browser policy violation', {
+        violationId: violation.violationId,
+        browsers: violation.browsers,
+      });
+    } else {
+      console.warn('[proctoring] Blacklisted process detected', {
+        violationId: violation.violationId,
+        processName: violation.processName,
+        pid: violation.processId,
+      });
+    }
 
     sendUpdate({
       type: 'detected',
@@ -29,11 +36,17 @@ export function registerProctoringIpc(
   });
 
   const unsubscribeCleared = processMonitor.on('cleared', (violation) => {
-    console.info('[proctoring] Blacklisted process cleared', {
-      violationId: violation.violationId,
-      processName: violation.processName,
-      pid: violation.processId,
-    });
+    if (violation.kind === 'browser-policy') {
+      console.info('[proctoring] Browser policy violation cleared', {
+        violationId: violation.violationId,
+      });
+    } else {
+      console.info('[proctoring] Blacklisted process cleared', {
+        violationId: violation.violationId,
+        processName: violation.processName,
+        pid: violation.processId,
+      });
+    }
 
     sendUpdate({
       type: 'cleared',

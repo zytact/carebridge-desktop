@@ -37,6 +37,22 @@ function toViolationKey(violation: ViolationRecord): string {
   return `${violation.violationId}:${violation.processId}`;
 }
 
+function renderViolationTitle(violation: ViolationRecord): string {
+  if (violation.kind === 'browser-policy') {
+    return `Multiple browser families detected (${violation.browsers.length})`;
+  }
+
+  return `${violation.processName} (PID ${violation.processId})`;
+}
+
+function renderViolationMeta(violation: ViolationRecord): string {
+  if (violation.kind === 'browser-policy') {
+    return `Detected browsers: ${violation.browsers.join(', ')}`;
+  }
+
+  return `Detected at ${new Date(violation.detectedAt).toLocaleTimeString()}`;
+}
+
 function render(): void {
   const list = document.getElementById('violations-list');
   const status = document.getElementById('status-text');
@@ -70,11 +86,11 @@ function render(): void {
 
     const title = document.createElement('p');
     title.className = 'violation-title';
-    title.textContent = `${violation.processName} (PID ${violation.processId})`;
+    title.textContent = renderViolationTitle(violation);
 
     const meta = document.createElement('p');
     meta.className = 'violation-meta';
-    meta.textContent = `Detected at ${new Date(violation.detectedAt).toLocaleTimeString()}`;
+    meta.textContent = renderViolationMeta(violation);
 
     item.appendChild(title);
     item.appendChild(meta);
