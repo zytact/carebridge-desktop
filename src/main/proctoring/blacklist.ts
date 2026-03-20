@@ -44,6 +44,34 @@ export const BLACKLISTED_PROCESSES: BlacklistedProcess[] = [
     ],
   },
   {
+    id: 'claude-desktop',
+    label: 'Claude Desktop',
+    aliases: [
+      'claude',
+      'claude desktop',
+      'claude desktop.exe',
+      'claude.exe',
+      'anthropic claude',
+      'claude helper',
+      'claude updater',
+      'com.anthropic.claude',
+    ],
+  },
+  {
+    id: 'chatgpt',
+    label: 'ChatGPT',
+    aliases: [
+      'chatgpt',
+      'chatgpt desktop',
+      'chatgpt desktop.exe',
+      'chatgpt.exe',
+      'openai chatgpt',
+      'chatgpt helper',
+      'chatgpt updater',
+      'com.openai.chatgpt',
+    ],
+  },
+  {
     id: 'telegram',
     label: 'Telegram',
     aliases: [
