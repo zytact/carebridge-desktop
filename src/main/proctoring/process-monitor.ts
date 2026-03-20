@@ -2,6 +2,7 @@ import { EventEmitter } from 'node:events';
 import path from 'node:path';
 import psList from 'ps-list';
 import type { ViolationRecord } from '../../shared/proctoring';
+import { evaluateSingleBrowserPolicy } from './browser-policy';
 import { BLACKLISTED_PROCESSES } from './blacklist';
 
 const DEFAULT_POLL_INTERVAL_MS = 5000;
@@ -85,6 +86,7 @@ export class ProcessMonitor {
     processes: Awaited<ReturnType<typeof psList>>,
   ): Map<string, ViolationRecord> {
     const violations = new Map<string, ViolationRecord>();
+    const runningProcesses: RunningProcess[] = [];
 
     for (const process of processes) {
       const runningProcess: RunningProcess = {
@@ -92,6 +94,7 @@ export class ProcessMonitor {
         name: process.name,
         command: process.cmd ?? '',
       };
+      runningProcesses.push(runningProcess);
 
       const violation = this.matchViolation(runningProcess);
 
@@ -107,6 +110,16 @@ export class ProcessMonitor {
       if (!violations.has(key)) {
         violations.set(key, violation);
       }
+    }
+
+    const browserPolicyViolation =
+      evaluateSingleBrowserPolicy(runningProcesses);
+
+    if (browserPolicyViolation) {
+      violations.set(
+        browserPolicyViolation.violationId,
+        browserPolicyViolation,
+      );
     }
 
     return violations;
@@ -136,6 +149,7 @@ export class ProcessMonitor {
     }
 
     return {
+      kind: 'process',
       violationId: matched.id,
       processName: matched.label,
       processId: runningProcess.pid,
