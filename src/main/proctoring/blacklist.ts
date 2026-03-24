@@ -204,4 +204,98 @@ export const BLACKLISTED_PROCESSES: BlacklistedProcess[] = [
       'lineworks.exe',
     ],
   },
+  {
+    id: 'obs',
+    label: 'OBS',
+    aliases: ['obs', 'obs studio', 'obs.exe', 'obs64.exe', 'obs32.exe'],
+  },
+  {
+    id: 'xsplit',
+    label: 'XSplit',
+    aliases: ['xsplit', 'xsplit broadcaster', 'xsplit.exe'],
+  },
+  {
+    id: 'streamlabs',
+    label: 'Streamlabs',
+    aliases: ['streamlabs', 'streamlabs desktop', 'streamlabs.exe'],
+  },
+  {
+    id: 'bandicam',
+    label: 'Bandicam',
+    aliases: ['bandicam', 'bandicam.exe'],
+  },
+  {
+    id: 'recall',
+    label: 'Recall',
+    aliases: ['recall', 'recall.ai', 'recall.exe'],
+  },
+  {
+    id: 'copilot',
+    label: 'Copilot',
+    aliases: [
+      'copilot',
+      'microsoft copilot',
+      'copilot.exe',
+      'copilot screen aware',
+      'copilot screen-aware',
+    ],
+  },
+  {
+    id: 'teamviewer',
+    label: 'TeamViewer',
+    aliases: [
+      'teamviewer',
+      'teamviewer.exe',
+      'teamviewer host',
+      'teamviewer remote control',
+    ],
+  },
+  {
+    id: 'anydesk',
+    label: 'AnyDesk',
+    aliases: ['anydesk', 'anydesk.exe', 'anydesk service'],
+  },
+  {
+    id: 'vnc',
+    label: 'VNC',
+    aliases: [
+      'vnc',
+      'vnc viewer',
+      'vnc server',
+      'tightvnc',
+      'realvnc',
+      'ultravnc',
+    ],
+  },
+  {
+    id: 'parsec',
+    label: 'Parsec',
+    aliases: ['parsec', 'parsec.exe', 'parsec helper'],
+  },
+  {
+    id: 'manycam',
+    label: 'ManyCam',
+    aliases: ['manycam', 'manycam.exe'],
+  },
+  {
+    id: 'camtwist',
+    label: 'CamTwist',
+    aliases: ['camtwist', 'camtwist.exe'],
+  },
+  {
+    id: 'cluely',
+    label: 'Cluely',
+    aliases: ['cluely', 'cluely.exe'],
+  },
+  {
+    id: 'interview-copilot',
+    label: 'Interview Copilot',
+    aliases: [
+      'interview copilot',
+      'interview-copilot',
+      'interviewcopilot',
+      'interview copliot',
+      'interview copliot',
+    ],
+  },
 ];
